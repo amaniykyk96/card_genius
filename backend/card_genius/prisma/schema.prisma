@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model banks {
+  id    Int     @id @default(autoincrement())
+  name  String  @db.VarChar(100)
+  cards cards[]
+}
+
+model card_features {
+  id                  Int    @id @default(autoincrement())
+  card_id             Int
+  feature_description String @db.Text
+  cards               cards  @relation(fields: [card_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "card_features_ibfk_1")
+
+  @@index([card_id], map: "card_id")
+}
+
+model cards {
+  id                   Int                    @id @default(autoincrement())
+  name                 String                 @db.VarChar(100)
+  bank_id              Int
+  annual_fee           Decimal?               @db.Decimal(10, 2)
+  rating               Decimal?               @db.Decimal(2, 1)
+  reviews_count        Int?
+  best_for             String?                @db.VarChar(100)
+  card_features        card_features[]
+  banks                banks                  @relation(fields: [bank_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "cards_ibfk_1")
+  category_savings     category_savings[]
+  eligibility_criteria eligibility_criteria[]
+
+  @@index([bank_id], map: "bank_id")
+}
+
+model categories {
+  id               Int                @id @default(autoincrement())
+  key              String             @unique(map: "key") @db.VarChar(50)
+  name             String             @db.VarChar(100)
+  category_savings category_savings[]
+}
+
+model category_savings {
+  card_id         Int
+  category_id     Int
+  savings_percent Decimal?   @db.Decimal(5, 2)
+  cards           cards      @relation(fields: [card_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "category_savings_ibfk_1")
+  categories      categories @relation(fields: [category_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "category_savings_ibfk_2")
+
+  @@id([card_id, category_id])
+  @@index([category_id], map: "category_id")
+}
+
+model eligibility_criteria {
+  id              Int      @id @default(autoincrement())
+  card_id         Int
+  min_age         Int?
+  max_age         Int?
+  min_income      Decimal? @db.Decimal(12, 2)
+  min_cibil_score Int?
+  cards           cards    @relation(fields: [card_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "eligibility_criteria_ibfk_1")
+
+  @@index([card_id], map: "card_id")
+}

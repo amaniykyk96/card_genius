@@ -1,0 +1,295 @@
+mysql>  CREATE DATABASE card_genius;
+Query OK, 1 row affected (0.403 sec)
+
+mysql> use card_genius
+Database changed
+mysql> CREATE TABLE categories (
+    ->     id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     `key` VARCHAR(50) UNIQUE NOT NULL,
+    ->     name VARCHAR(100) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.527 sec)
+
+mysql> INSERT INTO categories (id, `key`, name) VALUES
+    -> (1, 'travel', 'Travel'),
+    -> (2, 'shopping', 'Shopping'),
+    -> (3, 'fuel', 'Fuel'),
+    -> (4, 'food', 'Food');
+Query OK, 4 rows affected (0.071 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> select * from categories
+    -> ;
++----+----------+----------+
+| id | key      | name     |
++----+----------+----------+
+|  1 | travel   | Travel   |
+|  2 | shopping | Shopping |
+|  3 | fuel     | Fuel     |
+|  4 | food     | Food     |
++----+----------+----------+
+4 rows in set (0.006 sec)
+
+mysql> CREATE TABLE banks (
+    ->     id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.207 sec)
+
+mysql> INSERT INTO banks (name) VALUES
+    -> ('HDFC Bank'),
+    -> ('ICICI Bank'),
+    -> ('Axis Bank'),
+    -> ('SBI');
+Query OK, 4 rows affected (0.073 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> select * from categories
+    -> ;
++----+----------+----------+
+| id | key      | name     |
++----+----------+----------+
+|  1 | travel   | Travel   |
+|  2 | shopping | Shopping |
+|  3 | fuel     | Fuel     |
+|  4 | food     | Food     |
++----+----------+----------+
+4 rows in set (0.006 sec)
+
+mysql> select * from banks
+    -> ;
++----+------------+
+| id | name       |
++----+------------+
+|  1 | HDFC Bank  |
+|  2 | ICICI Bank |
+|  3 | Axis Bank  |
+|  4 | SBI        |
++----+------------+
+4 rows in set (0.005 sec)
+
+mysql> CREATE TABLE cards (
+    ->     id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     bank_id INT NOT NULL,
+    ->     annual_fee DECIMAL(10,2),
+    ->     rating DECIMAL(2,1),
+    ->     reviews_count INT,
+    ->     best_for VARCHAR(100),
+    ->     FOREIGN KEY (bank_id) REFERENCES banks(id) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.465 sec)
+
+mysql> INSERT INTO cards (name, bank_id, annual_fee, rating, reviews_count, best_for) VALUES
+    -> ('HDFC Millennia Credit Card', 1, 1000.00, 4.4, 1250, 'Online Shopping'),
+    -> ('ICICI Amazon Pay Credit Card', 2, 0.00, 4.6, 2450, 'Amazon Shopping'),
+    -> ('Axis Bank Flipkart Credit Card', 3, 500.00, 4.3, 1980, 'Online Shopping'),
+    -> ('SBI SimplyCLICK Credit Card', 4, 499.00, 4.2, 2100, 'E-commerce'),
+    -> ('HDFC Diners Club Privilege Credit Card', 1, 2500.00, 4.7, 860, 'Travel & Lifestyle'),
+    -> ('ICICI Platinum Chip Credit Card', 2, 0.00, 4.0, 1050, 'Fuel & Everyday Spends');
+Query OK, 6 rows affected (0.074 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql> select * from cards;
++----+----------------------------------------+---------+------------+--------+---------------+------------------------+
+| id | name                                   | bank_id | annual_fee | rating | reviews_count | best_for               |
++----+----------------------------------------+---------+------------+--------+---------------+------------------------+
+|  1 | HDFC Millennia Credit Card             |       1 |    1000.00 |    4.4 |          1250 | Online Shopping        |
+|  2 | ICICI Amazon Pay Credit Card           |       2 |       0.00 |    4.6 |          2450 | Amazon Shopping        |
+|  3 | Axis Bank Flipkart Credit Card         |       3 |     500.00 |    4.3 |          1980 | Online Shopping        |
+|  4 | SBI SimplyCLICK Credit Card            |       4 |     499.00 |    4.2 |          2100 | E-commerce             |
+|  5 | HDFC Diners Club Privilege Credit Card |       1 |    2500.00 |    4.7 |           860 | Travel & Lifestyle     |
+|  6 | ICICI Platinum Chip Credit Card        |       2 |       0.00 |    4.0 |          1050 | Fuel & Everyday Spends |
++----+----------------------------------------+---------+------------+--------+---------------+------------------------+
+6 rows in set (0.006 sec)
+
+mysql> CREATE TABLE card_features ( id INT AUTO_INCREMENT PRIMARY KEY, card_id INT NOT NULL, feature_description TEXT NOT NULL, FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE CASCADE );
+Query OK, 0 rows affected (0.556 sec)
+
+mysql> INSERT INTO card_features (card_id, feature_description) VALUES
+    -> (1, '5% cashback on Amazon, Flipkart, and other online spends.'),
+    -> (1, '1% fuel surcharge waiver across all fuel stations.'),
+    -> (1, 'Complimentary domestic airport lounge access 4 times per year.'),
+    ->
+    -> (2, '5% cashback on Amazon purchases for Prime members.'),
+    -> (2, '1% cashback on all other online transactions.'),
+    -> (2, 'No annual fee for lifetime on maintaining spends above ₹1 lakh per year.'),
+    ->
+    -> (3, '5% cashback on Flipkart and Myntra.'),
+    -> (3, '4% cashback on Swiggy, PVR, and Uber.'),
+    -> (3, 'Fuel surcharge waiver up to ₹400 per month.'),
+    ->
+    -> (4, '10x reward points on online shopping via Amazon, BookMyShow, Cleartrip, etc.'),
+    -> (4, '1% fuel surcharge waiver across India.'),
+    -> (4, 'Annual fee reversal on spends above ₹1 lakh per year.'),
+    ->
+    -> (5, '12 complimentary domestic and international lounge visits per year.'),
+    -> (5, '2x reward points on dining and grocery spends.'),
+    -> (5, '1% fuel surcharge waiver across all fuel outlets.'),
+    ->
+    -> (6, '1% fuel surcharge waiver across HPCL pumps.'),
+    -> (6, 'Earn 2 reward points for every ₹100 spent.'),
+    -> (6, 'No annual fee for lifetime.');
+Query OK, 18 rows affected (0.050 sec)
+Records: 18  Duplicates: 0  Warnings: 0
+
+mysql> select * from card_features;
++----+---------+------------------------------------------------------------------------------+
+| id | card_id | feature_description                                                          |
++----+---------+------------------------------------------------------------------------------+
+|  1 |       1 | 5% cashback on Amazon, Flipkart, and other online spends.                    |
+|  2 |       1 | 1% fuel surcharge waiver across all fuel stations.                           |
+|  3 |       1 | Complimentary domestic airport lounge access 4 times per year.               |
+|  4 |       2 | 5% cashback on Amazon purchases for Prime members.                           |
+|  5 |       2 | 1% cashback on all other online transactions.                                |
+|  6 |       2 | No annual fee for lifetime on maintaining spends above ?1 lakh per year.     |
+|  7 |       3 | 5% cashback on Flipkart and Myntra.                                          |
+|  8 |       3 | 4% cashback on Swiggy, PVR, and Uber.                                        |
+|  9 |       3 | Fuel surcharge waiver up to ?400 per month.                                  |
+| 10 |       4 | 10x reward points on online shopping via Amazon, BookMyShow, Cleartrip, etc. |
+| 11 |       4 | 1% fuel surcharge waiver across India.                                       |
+| 12 |       4 | Annual fee reversal on spends above ?1 lakh per year.                        |
+| 13 |       5 | 12 complimentary domestic and international lounge visits per year.          |
+| 14 |       5 | 2x reward points on dining and grocery spends.                               |
+| 15 |       5 | 1% fuel surcharge waiver across all fuel outlets.                            |
+| 16 |       6 | 1% fuel surcharge waiver across HPCL pumps.                                  |
+| 17 |       6 | Earn 2 reward points for every ?100 spent.                                   |
+| 18 |       6 | No annual fee for lifetime.                                                  |
++----+---------+------------------------------------------------------------------------------+
+18 rows in set (0.006 sec)
+
+mysql> CREATE TABLE eligibility_criteria (
+    ->     id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     card_id INT NOT NULL,
+    ->     min_age INT,
+    ->     max_age INT,
+    ->     min_income DECIMAL(12,2),
+    ->     min_cibil_score INT,
+    ->     FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.525 sec)
+
+mysql> INSERT INTO eligibility_criteria (card_id, min_age, max_age, min_income, min_cibil_score) VALUES
+    -> (1, 21, 60, 60000.00, 750),
+    -> (2, 21, 65, 25000.00, 700),
+    -> (3, 18, 60, 30000.00, 720),
+    -> (4, 21, 65, 20000.00, 700);
+Query OK, 4 rows affected (0.128 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> select * from eligibility_criteria;
++----+---------+---------+---------+------------+-----------------+
+| id | card_id | min_age | max_age | min_income | min_cibil_score |
++----+---------+---------+---------+------------+-----------------+
+|  1 |       1 |      21 |      60 |   60000.00 |             750 |
+|  2 |       2 |      21 |      65 |   25000.00 |             700 |
+|  3 |       3 |      18 |      60 |   30000.00 |             720 |
+|  4 |       4 |      21 |      65 |   20000.00 |             700 |
++----+---------+---------+---------+------------+-----------------+
+4 rows in set (0.006 sec)
+
+mysql> CREATE TABLE category_savings (
+    ->     card_id INT NOT NULL,
+    ->     category_id INT NOT NULL,
+    ->     savings_percent DECIMAL(5,2),
+    ->     savings_amount DECIMAL(10,2),
+    ->     PRIMARY KEY (card_id, category_id),
+    ->     FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE CASCADE,
+    ->     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.545 sec)
+
+mysql> INSERT INTO category_savings (card_id, category_id, savings_percent, savings_amount) VALUES
+    -> (1, 1, 10.00, NULL),  -- Travel 10%
+    -> (1, 4, 5.00, NULL),   -- Food 5%
+    -> (2, 2, 5.00, NULL),   -- Shopping 5%
+    -> (3, 2, 4.00, NULL),   -- Shopping 4%
+    -> (3, 3, 1.50, NULL),   -- Fuel 1.5%
+    -> (4, 4, 3.00, NULL);   -- Food 3%
+Query OK, 6 rows affected (0.062 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql> select * from category_savings;
++---------+-------------+-----------------+----------------+
+| card_id | category_id | savings_percent | savings_amount |
++---------+-------------+-----------------+----------------+
+|       1 |           1 |           10.00 |           NULL |
+|       1 |           4 |            5.00 |           NULL |
+|       2 |           2 |            5.00 |           NULL |
+|       3 |           2 |            4.00 |           NULL |
+|       3 |           3 |            1.50 |           NULL |
+|       4 |           4 |            3.00 |           NULL |
++---------+-------------+-----------------+----------------+
+6 rows in set (0.005 sec)
+
+mysql> drop table category_savings;
+Query OK, 0 rows affected (0.264 sec)
+
+mysql> CREATE TABLE category_savings (
+    ->     card_id INT NOT NULL,
+    ->     category_id INT NOT NULL,
+    ->     savings_percent DECIMAL(5,2),
+    ->
+    ->     PRIMARY KEY (card_id, category_id),
+    ->     FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE CASCADE,
+    ->     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+    -> );
+Query OK, 0 rows affected (0.498 sec)
+
+mysql> INSERT INTO category_savings (card_id, category_id, savings_percent) VALUES
+    -> -- HDFC Millennia Credit Card
+    -> (1, 2, 5.00),   -- Shopping
+    -> (1, 4, 2.00),   -- Food
+    -> (1, 3, 1.00),   -- Fuel
+    ->
+    -> -- ICICI Amazon Pay Credit Card
+    -> (2, 2, 5.00),   -- Shopping (Amazon)
+    -> (2, 4, 1.50),   -- Food
+    -> (2, 3, 1.00),   -- Fuel
+    ->
+    -> -- Axis Bank Flipkart Credit Card
+    -> (3, 2, 5.00),   -- Shopping (Flipkart/Myntra)
+    -> (3, 4, 4.00),   -- Food
+    -> (3, 3, 1.00),   -- Fuel
+    ->
+    -> -- SBI SimplyCLICK Credit Card
+    -> (4, 2, 10.00),  -- Shopping (online)
+    -> (4, 4, 2.00),   -- Food
+    -> (4, 3, 1.00),   -- Fuel
+    ->
+    -> -- HDFC Diners Club Privilege
+    -> (5, 1, 3.00),   -- Travel
+    -> (5, 4, 2.00),   -- Food
+    -> (5, 2, 2.50),   -- Shopping
+    ->
+    -> -- ICICI Platinum Chip Credit Card
+    -> (6, 3, 2.50),   -- Fuel
+    -> (6, 4, 1.00),   -- Food
+    -> (6, 2, 1.00);   -- Shopping
+Query OK, 18 rows affected (0.051 sec)
+Records: 18  Duplicates: 0  Warnings: 0
+
+mysql> select * from category_savings;
++---------+-------------+-----------------+
+| card_id | category_id | savings_percent |
++---------+-------------+-----------------+
+|       1 |           2 |            5.00 |
+|       1 |           3 |            1.00 |
+|       1 |           4 |            2.00 |
+|       2 |           2 |            5.00 |
+|       2 |           3 |            1.00 |
+|       2 |           4 |            1.50 |
+|       3 |           2 |            5.00 |
+|       3 |           3 |            1.00 |
+|       3 |           4 |            4.00 |
+|       4 |           2 |           10.00 |
+|       4 |           3 |            1.00 |
+|       4 |           4 |            2.00 |
+|       5 |           1 |            3.00 |
+|       5 |           2 |            2.50 |
+|       5 |           4 |            2.00 |
+|       6 |           2 |            1.00 |
+|       6 |           3 |            2.50 |
+|       6 |           4 |            1.00 |
++---------+-------------+-----------------+
+18 rows in set (0.004 sec)
